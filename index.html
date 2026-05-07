@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Афины">
+<meta name="theme-color" content="#2d2620">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Афины · 25-27 мая</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: #fdf6e3;
+    color: #2d2620;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body { padding: 12px 12px 40px; min-height: 100vh; }
+
+  .header { text-align: center; padding: 16px 0 20px; }
+  .header-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: #8a7a65;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .header h1 {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: #2d2620;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .header-line { height: 1px; width: 80px; background: #a89878; margin: 10px auto; }
+  .header-sub { color: #6b5d4a; font-style: italic; font-size: 14px; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    background: rgba(253, 246, 227, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 8px 0;
+    border-radius: 12px;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 6px;
+    border-radius: 10px;
+    border: 2px solid #d8cfbe;
+    background: white;
+    color: #4a3f30;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 56px;
+  }
+  .tab:active { transform: scale(0.96); }
+  .tab.active {
+    background: #2d2620;
+    color: #fdf6e3;
+    border-color: #2d2620;
+    box-shadow: 0 4px 12px rgba(45, 38, 32, 0.3);
+  }
+  .tab-label { font-size: 10px; opacity: 0.7; margin-bottom: 2px; font-weight: 500; }
+  .tab-name { font-weight: 700; font-size: 14px; }
+
+  .day-card { display: none; }
+  .day-card.active { display: block; }
+
+  .day-header {
+    background: linear-gradient(135deg, #2d2620, #4a3f30);
+    color: #fdf6e3;
+    padding: 20px 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .day-header-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .day-header h2 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+  .day-header p {
+    color: #f0e4c8;
+    font-style: italic;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  .item {
+    background: white;
+    border-radius: 14px;
+    border: 2px solid #e6dfd0;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: all 0.15s;
+  }
+  .item.clickable {
+    cursor: pointer;
+    background: linear-gradient(135deg, #ffffff, #fef7e6);
+    border-color: #d8cfbe;
+  }
+  .item.clickable:active {
+    transform: scale(0.98);
+    background: #fef0d4;
+  }
+  .item.meal { border-left: 5px solid #d4a849; }
+  .item.tour { border-left: 5px solid #5b8fbf; }
+  .item.walk { border-left: 5px solid #6ba872; }
+  .item.view { border-left: 5px solid #d4824a; }
+  .item.highlight { border-left: 5px solid #c44569; background: linear-gradient(135deg, #fff, #fde8ec) !important; }
+
+  .item-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .time-pill {
+    background: #2d2620;
+    color: #fdf6e3;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .duration-badge { color: #8a7a65; font-size: 12px; }
+  .type-icon { font-size: 22px; margin-left: auto; }
+  .item-title {
+    font-weight: 700;
+    color: #2d2620;
+    font-size: 16px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .item-desc {
+    font-size: 13px;
+    color: #6b5d4a;
+    line-height: 1.4;
+  }
+  .click-hint {
+    font-size: 11px;
+    color: #b08968;
+    font-style: italic;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e0d4ba;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #8a7a65;
+    font-size: 13px;
+    font-style: italic;
+    font-family: Georgia, serif;
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 38, 32, 0.65);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fdf6e3;
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px;
+    height: 5px;
+    background: #d8cfbe;
+    border-radius: 3px;
+    margin: 10px auto 0;
+  }
+  .modal-header {
+    padding: 16px 20px 20px;
+    border-bottom: 1px solid #e6dfd0;
+    text-align: center;
+  }
+  .modal-emoji { font-size: 56px; margin-bottom: 10px; line-height: 1; }
+  .modal-title {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #2d2620;
+    margin-bottom: 4px;
+    line-height: 1.15;
+  }
+  .modal-tagline {
+    color: #6b5d4a;
+    font-style: italic;
+    font-size: 14px;
+  }
+  .modal-body { padding: 20px; padding-bottom: 80px; }
+  .modal-section { margin-bottom: 22px; }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #8a7a65;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .see-list { list-style: none; }
+  .see-list li {
+    background: white;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #2d2620;
+    border-left: 3px solid #a89878;
+    line-height: 1.4;
+  }
+  .fact {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 4px solid #4a3f30;
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4a3f30;
+  }
+  .kid-tip {
+    background: linear-gradient(135deg, #fde8ec, #fad9e0);
+    border: 2px solid #f5b8c4;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .kid-tip-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #b03e5e;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .kid-tip-text {
+    font-size: 14px;
+    font-style: italic;
+    color: #2d2620;
+    line-height: 1.45;
+  }
+  .close-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2d2620;
+    color: #fdf6e3;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(45, 38, 32, 0.4);
+    z-index: 110;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .close-btn:active { transform: translateX(-50%) scale(0.96); }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-label">ΑΘΗΝΑ · 25-27 МАЯ</div>
+    <h1>Афины</h1>
+    <div class="header-line"></div>
+    <p class="header-sub">Семейное путешествие · 3 дня</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-day="1">
+      <div class="tab-label">ДЕНЬ 1</div>
+      <div class="tab-name">25 мая</div>
+    </button>
+    <button class="tab" data-day="2">
+      <div class="tab-label">ДЕНЬ 2</div>
+      <div class="tab-name">26 мая</div>
+    </button>
+    <button class="tab" data-day="3">
+      <div class="tab-label">ДЕНЬ 3</div>
+      <div class="tab-name">27 мая</div>
+    </button>
+  </div>
+
+  <div id="days-container"></div>
+
+  <div class="footer">«Καλό ταξίδι» — счастливого пути!</div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal"></div>
+  </div>
+
+<script>
+var days = {
+  "1": {
+    date: "25 мая, воскресенье",
+    title: "Знакомство с Афинами",
+    subtitle: "Прогулка по сердцу старого города",
+    schedule: [
+      { time: "10:30", duration: "30 мин", title: "Поздний завтрак в отеле", type: "meal", desc: "Не спешим — после перелёта нужны силы" },
+      { time: "11:00", duration: "2 часа", title: "Обзорная экскурсия", type: "tour", placeId: "tour", desc: "Общее знакомство с городом — заказана заранее" },
+      { time: "13:00", duration: "1.5 часа", title: "Обед в Плаке", type: "meal", placeId: "plaka_lunch", desc: "Традиционная таверна в старом квартале" },
+      { time: "14:30", duration: "2 часа", title: "Прогулка по Плаке", type: "walk", placeId: "plaka", desc: "Самый живописный квартал у подножия Акрополя" },
+      { time: "16:30", duration: "1 час", title: "Площадь Монастираки", type: "walk", placeId: "monastiraki", desc: "Блошиный рынок, сувениры, виды на Акрополь" },
+      { time: "17:30", duration: "1 час", title: "Кофе и отдых", type: "meal", desc: "Греческий фраппе на террасе с видом" },
+      { time: "18:30", duration: "30 мин", title: "Площадь Синтагма", type: "walk", placeId: "syntagma", desc: "В 19:00 — смена почётного караула!" },
+      { time: "20:00", duration: "2 часа", title: "Холм Ликавит — закат", type: "view", placeId: "lycabettus", desc: "Самая высокая точка города, виды на закат" },
+      { time: "22:00", duration: "—", title: "Ужин и отдых", type: "meal", desc: "Ужин на Ликавите или возвращение в отель" }
+    ]
+  },
+  "2": {
+    date: "26 мая, понедельник",
+    title: "Древняя слава",
+    subtitle: "Главные памятники античности",
+    schedule: [
+      { time: "08:30", duration: "1 час", title: "Завтрак", type: "meal", desc: "Плотный завтрак — впереди много ходьбы" },
+      { time: "10:00", duration: "2.5 часа", title: "Акрополь", type: "highlight", placeId: "acropolis", desc: "⭐ Билеты куплены. Главная цель поездки!" },
+      { time: "12:30", duration: "30 мин", title: "Спуск, отдых в тени", type: "walk", desc: "Перекус, вода, передышка после жары" },
+      { time: "13:00", duration: "1.5 часа", title: "Обед в Плаке", type: "meal", desc: "Плака прямо у подножия — мусака, гирос" },
+      { time: "14:30", duration: "2.5 часа", title: "Музей Акрополя", type: "highlight", placeId: "acropolis_museum", desc: "Лучший музей города, в 5 минутах от Акрополя" },
+      { time: "17:00", duration: "1 час", title: "Кофе и отдых", type: "meal", desc: "Сиеста перед вечерней прогулкой" },
+      { time: "18:30", duration: "2 часа", title: "Холм Филопаппу — закат", type: "view", placeId: "philopappos", desc: "Лучший вид на Акрополь сверху на закате" },
+      { time: "20:30", duration: "—", title: "Ужин в Монастираки", type: "meal", desc: "Рестораны с видом на освещённый Акрополь" }
+    ]
+  },
+  "3": {
+    date: "27 мая, вторник",
+    title: "Античность и зелень",
+    subtitle: "Размеренный последний день",
+    schedule: [
+      { time: "09:00", duration: "1 час", title: "Завтрак", type: "meal", desc: "Никуда не торопимся" },
+      { time: "10:00", duration: "1.5 часа", title: "Олимпион", type: "highlight", placeId: "olympieion", desc: "⭐ Билеты куплены. Храм Зевса Олимпийского" },
+      { time: "11:30", duration: "15 мин", title: "Арка Адриана", type: "walk", placeId: "hadrian_arch", desc: "Прямо у выхода из Олимпиона — пара фото" },
+      { time: "11:45", duration: "1.5 часа", title: "Национальный сад", type: "walk", placeId: "national_garden", desc: "Тень, пруды с черепахами, мини-зоопарк" },
+      { time: "13:15", duration: "1.5 часа", title: "Обед у Синтагмы", type: "meal", desc: "Любое кафе вокруг площади" },
+      { time: "14:45", duration: "15 мин", title: "Площадь Синтагма", type: "walk", placeId: "syntagma", desc: "Парламент, ещё одна смена караула в 15:00" },
+      { time: "15:30", duration: "2 часа", title: "Древняя Агора", type: "highlight", placeId: "agora", desc: "Сердце античных Афин, храм Гефеста" },
+      { time: "17:30", duration: "1.5 часа", title: "Прогулка по Монастираки", type: "walk", placeId: "monastiraki", desc: "Сувениры, последние покупки" },
+      { time: "19:00", duration: "—", title: "Прощальный ужин", type: "meal", desc: "Таверна с видом на Акрополь — на память" }
+    ]
+  }
+};
+
+var places = {
+  tour: { name: "Обзорная экскурсия", tagline: "2 часа знакомства с городом", emoji: "🚌",
+    whatToSee: ["Главные площади и районы", "Виды на Акрополь со стороны", "Калимармаро — мраморный олимпийский стадион", "Президентский дворец"],
+    facts: ["Афины — один из старейших городов мира, ему более 3400 лет", "Город назван в честь богини Афины, которая выиграла спор с Посейдоном за покровительство", "Здесь родилась демократия — около 508 года до н.э."],
+    kidTip: "Спроси у гида, где жили древние супергерои — герои мифов!" },
+  plaka: { name: "Район Плака", tagline: "Старейший квартал Афин", emoji: "🏛️",
+    whatToSee: ["Узкие мощёные улочки", "Дома с бугенвиллеями", "Маленькие византийские церкви", "Лавки с керамикой и кожей"],
+    facts: ["Плаку называют «районом богов» — она лежит у самого подножия Акрополя", "Здесь живут люди уже более 3000 лет — это непрерывно заселённый квартал", "В Плаке нет высоких зданий — закон запрещает строить выше определённой высоты"],
+    kidTip: "Посмотри на крыши — почти на каждой стоит белая антенна-«паук» для солнечных батарей!" },
+  plaka_lunch: { name: "Обед в Плаке", tagline: "Греческая кухня в живописном квартале", emoji: "🍽️",
+    whatToSee: ["Мусака — запеканка с баклажанами", "Сувлаки — мясо на шпажках", "Греческий салат с настоящей фетой", "Цацики — соус из йогурта"],
+    facts: ["Греки обедают поздно — нормально приходить в 14-15 часов", "В каждой таверне свой «дом» — рецепт мусаки от бабушки хозяина", "Хлеб и вода обычно платные, это нормально для Греции"],
+    kidTip: "Закажи лукумадес на десерт — это мини-пончики в мёде с корицей!" },
+  monastiraki: { name: "Площадь Монастираки", tagline: "Душа старого города", emoji: "🛍️",
+    whatToSee: ["Блошиный рынок (особенно по воскресеньям)", "Мечеть Цисдараки XVIII века", "Виды на Акрополь", "Уличные музыканты"],
+    facts: ["Название «Монастираки» означает «маленький монастырь» — по церкви на площади", "Рынок работает здесь с XIX века — почти 200 лет!", "Под площадью археологи нашли античные руины — их видно через стеклянный пол метро"],
+    kidTip: "Найди на рынке настоящий греческий волчок — древнюю игрушку, которой играли ещё дети из Спарты" },
+  syntagma: { name: "Площадь Синтагма", tagline: "Главная площадь страны", emoji: "🏛️",
+    whatToSee: ["Здание Парламента", "Могила Неизвестного Солдата", "Смена почётного караула — каждый час", "Большой фонтан в центре"],
+    facts: ["«Синтагма» означает «Конституция» — здесь в 1843 году король дал народу первую конституцию", "Стражи-эвзоны носят форму с 400 складками — каждая означает год турецкого ига", "У них на туфлях по 60 гвоздей и помпоны весом 400 грамм каждый!"],
+    kidTip: "Смена караула проходит каждый час, а торжественная — по воскресеньям в 11:00 с оркестром!" },
+  lycabettus: { name: "Холм Ликавит", tagline: "Самая высокая точка Афин — 277 м", emoji: "⛰️",
+    whatToSee: ["Панорама всего города", "Белая церковь Святого Георгия на вершине", "Вид на Акрополь сверху", "Закат над морем"],
+    facts: ["По легенде, холм возник, когда богиня Афина уронила гору, которую несла строить Акрополь", "На вершину можно подняться на фуникулёре за 4 минуты", "С вершины в ясный день видно море и остров Эгина"],
+    kidTip: "Возьми фуникулёр наверх, а пешком спустись — так увидишь больше и не устанешь!" },
+  acropolis: { name: "Акрополь", tagline: "Сердце древней Эллады", emoji: "🏛️",
+    whatToSee: ["Парфенон — храм богини Афины", "Эрехтейон с портиком кариатид", "Храм Афины Ники", "Театр Диониса у подножия"],
+    facts: ["Парфенон построен за 9 лет (447-438 до н.э.) — невероятно быстро для древности", "У колонн Парфенона нет ни одной прямой линии — всё слегка изогнуто, чтобы казаться идеально ровным", "Кариатиды — 6 каменных девушек, держащих крышу. Оригиналы в музее, на месте — копии", "Парфенон был храмом, потом церковью, потом мечетью, а в 1687 году взорвался от пушечного ядра"],
+    kidTip: "«Акрополь» = «верхний город». Раньше так строили все греческие города — крепость на холме" },
+  acropolis_museum: { name: "Музей Акрополя", tagline: "Сокровищница античного искусства", emoji: "🏺",
+    whatToSee: ["Оригинальные кариатиды", "Фризы Парфенона", "Стеклянный пол с раскопками внизу", "Зал Парфенона на верхнем этаже с видом на оригинал"],
+    facts: ["Музей построен над археологическими раскопками — пол стеклянный, и внизу видны древние улицы", "Здание стоит на 100 колоннах с антисейсмическими амортизаторами", "Зал Парфенона имеет точно такие же размеры, как сам Парфенон", "Часть фризов находится в Британском музее в Лондоне — Греция много лет требует их вернуть"],
+    kidTip: "Найди скульптуру маленького мальчика, который наклонился завязать сандалию — ей 2500 лет!" },
+  philopappos: { name: "Холм Филопаппу", tagline: "Лучший вид на Акрополь", emoji: "🌄",
+    whatToSee: ["Панорамный вид на Акрополь и Парфенон", "Памятник Филопаппу II века", "Сосновые рощи и тенистые тропы", "Тюрьма Сократа (пещера)"],
+    facts: ["Холм называли «Холмом муз» — древние верили, что здесь живут музы искусств", "Памятник Филопаппу — гробница римского принца, друга императора Адриана", "По легенде, в пещере на склоне держали в заточении философа Сократа перед казнью", "Здесь снимали много кадров для фильмов о Древней Греции"],
+    kidTip: "Закат отсюда — лучшее место для семейного фото с Акрополем!" },
+  olympieion: { name: "Храм Зевса Олимпийского", tagline: "Самый большой храм Древней Греции", emoji: "🏛️",
+    whatToSee: ["15 уцелевших колонн (из 104)", "Одна упавшая колонна — лежит как в кино", "Размеры храма — 96 на 40 метров", "Виды на Акрополь рядом"],
+    facts: ["Храм строили почти 700 лет — начали в VI веке до н.э., закончили только при императоре Адриане", "Каждая колонна 17 метров высотой — это с 5-этажный дом", "Внутри стояла гигантская статуя Зевса из золота и слоновой кости", "Одна колонна упала во время бури в 1852 году и до сих пор лежит — её специально не убирают"],
+    kidTip: "Подойди к упавшей колонне — увидишь, что она состоит из «барабанов», как из лего!" },
+  hadrian_arch: { name: "Арка Адриана", tagline: "Граница двух эпох", emoji: "🏛️",
+    whatToSee: ["Триумфальная арка 18 м высотой", "Две надписи — с двух сторон", "Виды на Олимпион через арку"],
+    facts: ["Арку построили в 131 году н.э. в честь императора Адриана", "На одной стороне написано «Здесь Афины, древний город Тесея»", "На другой — «Здесь город Адриана, а не Тесея»", "Так римляне отметили границу между старым греческим и новым римским городом"],
+    kidTip: "Встань под аркой — ты ровно на границе «старых» и «новых» Афин!" },
+  national_garden: { name: "Национальный сад", tagline: "Зелёный оазис в центре", emoji: "🌳",
+    whatToSee: ["Пруды с черепахами и рыбками", "Мини-зоопарк с попугаями и козами", "Тенистые аллеи (важно в жару!)", "Древние мозаики и руины"],
+    facts: ["Сад создан в 1840 году королевой Амалией — она лично сажала растения", "Здесь живут зелёные попугаи — их выпустили на свободу 50 лет назад, и они прижились", "В саду растут редкие пальмы, привезённые королевой со всего света", "Это любимое место афинян — особенно летом, спасает от жары"],
+    kidTip: "В мини-зоопарке можно посмотреть на коз, павлинов и черепах — отдых для ребёнка от руин!" },
+  agora: { name: "Древняя Агора", tagline: "Сердце античных Афин", emoji: "🏺",
+    whatToSee: ["Храм Гефеста — лучше всего сохранившийся греческий храм", "Стоа Аттала с музеем", "Места, где учил Сократ", "Виды на Акрополь снизу"],
+    facts: ["Агора — это «площадь» по-гречески, центр жизни древнего города", "Здесь Сократ задавал свои знаменитые вопросы прохожим", "Здесь же его судили и приговорили к смерти за «развращение молодёжи»", "Храм Гефеста стоит здесь почти 2500 лет — он почти не пострадал благодаря тому, что был церковью"],
+    kidTip: "Представь: ты стоишь там, где гулял Сократ, Платон и Аристотель — все вместе, как друзья!" }
+};
+
+var typeIcons = { meal: "🍴", tour: "🚌", walk: "🚶", view: "🌅", highlight: "⭐" };
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+function renderDays() {
+  var container = document.getElementById('days-container');
+  var html = '';
+  Object.keys(days).forEach(function(d) {
+    var day = days[d];
+    var itemsHtml = day.schedule.map(function(item) {
+      var clickable = item.placeId && places[item.placeId];
+      return '<div class="item ' + item.type + (clickable ? ' clickable' : '') + '"' + (clickable ? ' data-place="' + item.placeId + '"' : '') + '>' +
+        '<div class="item-top">' +
+          '<span class="time-pill">' + escapeHtml(item.time) + '</span>' +
+          '<span class="duration-badge">' + escapeHtml(item.duration) + '</span>' +
+          '<span class="type-icon">' + typeIcons[item.type] + '</span>' +
+        '</div>' +
+        '<div class="item-title">' + escapeHtml(item.title) + '</div>' +
+        '<div class="item-desc">' + escapeHtml(item.desc) + '</div>' +
+        (clickable ? '<div class="click-hint">→ нажми, чтобы узнать больше</div>' : '') +
+      '</div>';
+    }).join('');
+
+    html += '<div class="day-card' + (d === '1' ? ' active' : '') + '" id="day-' + d + '">' +
+      '<div class="day-header">' +
+        '<div class="day-header-label">' + escapeHtml(day.date.toUpperCase()) + '</div>' +
+        '<h2>' + escapeHtml(day.title) + '</h2>' +
+        '<p>' + escapeHtml(day.subtitle) + '</p>' +
+      '</div>' +
+      itemsHtml +
+    '</div>';
+  });
+  container.innerHTML = html;
+
+  var items = document.querySelectorAll('.item.clickable');
+  for (var i = 0; i < items.length; i++) {
+    (function(el) {
+      el.addEventListener('click', function() { openModal(el.getAttribute('data-place')); });
+    })(items[i]);
+  }
+}
+
+function openModal(placeId) {
+  var place = places[placeId];
+  if (!place) return;
+  var modal = document.getElementById('modal');
+  var seeHtml = place.whatToSee.map(function(it){ return '<li>' + escapeHtml(it) + '</li>'; }).join('');
+  var factsHtml = place.facts.map(function(f){ return '<div class="fact">' + escapeHtml(f) + '</div>'; }).join('');
+  var kidHtml = place.kidTip ? '<div class="kid-tip"><div class="kid-tip-label">👦 ДЛЯ РЕБЁНКА</div><div class="kid-tip-text">' + escapeHtml(place.kidTip) + '</div></div>' : '';
+
+  modal.innerHTML =
+    '<div class="modal-handle"></div>' +
+    '<div class="modal-header">' +
+      '<div class="modal-emoji">' + place.emoji + '</div>' +
+      '<div class="modal-title">' + escapeHtml(place.name) + '</div>' +
+      '<div class="modal-tagline">' + escapeHtml(place.tagline) + '</div>' +
+    '</div>' +
+    '<div class="modal-body">' +
+      '<div class="modal-section">' +
+        '<div class="section-label">📷 ЧТО УВИДЕТЬ</div>' +
+        '<ul class="see-list">' + seeHtml + '</ul>' +
+      '</div>' +
+      '<div class="modal-section">' +
+        '<div class="section-label">✨ ИНТЕРЕСНЫЕ ФАКТЫ</div>' +
+        factsHtml +
+      '</div>' +
+      kidHtml +
+    '</div>' +
+    '<button class="close-btn" onclick="closeModal()">Закрыть</button>';
+
+  document.getElementById('modal-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+var tabs = document.querySelectorAll('.tab');
+for (var i = 0; i < tabs.length; i++) {
+  (function(tab) {
+    tab.addEventListener('click', function() {
+      var allTabs = document.querySelectorAll('.tab');
+      for (var j = 0; j < allTabs.length; j++) allTabs[j].classList.remove('active');
+      var allCards = document.querySelectorAll('.day-card');
+      for (var k = 0; k < allCards.length; k++) allCards[k].classList.remove('active');
+      tab.classList.add('active');
+      document.getElementById('day-' + tab.getAttribute('data-day')).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })(tabs[i]);
+}
+
+renderDays();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function(err){ console.log('SW failed:', err); });
+  });
+}
+</script>
+</body>
+</html>
